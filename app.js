@@ -10,6 +10,7 @@ const ART={
  cocktail:{n:'Cocktail',m:'Cocktails',e:'einen Cocktail',i:svg(`<path d="M6 7h12l-6 6.6z" fill="var(--cocktail)"/><circle cx="18.4" cy="4.6" r="2.5" fill="var(--shot)"/>`+gl('M3.5 4.5h17L12 13.8zM12 13.8V21M8.5 21h7'))},
  wasser:{n:'Wasser',m:'Wasser',e:'ein Wasser',i:svg(`<path d="M12 3s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10 12 3 12 3z" fill="var(--wasser)"/><path d="M8.6 14.6a3.5 3.5 0 0 0 2.8 3.4" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>`)}};
 const AK=Object.keys(ART);
+const PKT={bier:1,mische:3,shot:2,wein:2,cocktail:3,wasser:0},pkt=n=>n===1?'1 Punkt':n+' Punkte';
 // ---------- Zustand: p = Leute, e = Getränke. Zusammenführen geht in jeder Reihenfolge.
 let raum=null,Z={p:{},e:{}},ich=null,wahl='h',fuer=null,key,topf;
 const uid=()=>[...crypto.getRandomValues(new Uint8Array(9))].map(b=>(b%36).toString(36)).join('');
@@ -23,6 +24,7 @@ const leute=()=>Object.entries(Z.p).filter(([,p])=>!p[2]).map(([id,p])=>({id,n:p
 const abend=t=>{const d=new Date(t);d.setHours(d.getHours()-6);return d.toDateString()};
 const zaehl=(pid,w=wahl)=>{const r={},h=abend(Date.now());for(const e of Object.values(Z.e))if(!e[3]&&(pid?e[0]===pid:Z.p[e[0]]&&!Z.p[e[0]][2])&&(w==='r'||abend(e[2])===h))r[e[1]]=(r[e[1]]||0)+1;return r};
 const alk=r=>AK.reduce((a,k)=>a+(k==='wasser'?0:r[k]||0),0);
+const punkte=r=>AK.reduce((a,k)=>a+PKT[k]*(r[k]||0),0);
 const sichern=()=>raum&&LS.setz('raum:'+raum,Z);
 function geaendert(){sichern();zeig();senden()}
 // ---------- Live: verschlüsselt über zwei öffentliche Verteiler. Der Schlüssel steckt nur im Link.
@@ -55,28 +57,28 @@ let letzteWahl='';
 function zeig(){
  if(!raum||!ich||!Z.p[ich]||Z.p[ich][2])return start();
  $('start').hidden=true;$('app').hidden=$('theke').hidden=false;
- const L=leute().map(p=>{const r=zaehl(p.id);return{...p,r,a:alk(r)}}).sort((a,b)=>b.a-a.a||a.n.localeCompare(b.n)),ges=zaehl(null),A=alk(ges),max=Math.max(1,...L.map(p=>p.a+(p.r.wasser||0)));
+ const L=leute().map(p=>{const r=zaehl(p.id);return{...p,r,a:alk(r),s:punkte(r)}}).sort((a,b)=>b.s-a.s||a.n.localeCompare(b.n)),ges=zaehl(null),A=alk(ges),max=Math.max(1,...L.map(p=>p.a+(p.r.wasser||0)));
  $('gesamt').textContent=A;$('gtext').textContent=(A===1?'Getränk':'Getränke')+(wahl==='h'?' heute':' auf der Reise');$('mix').replaceChildren(...arten(ges));
  // Glas: Schichten nach Sorte, wird mit jedem Getränk voller und läuft nie über
  const S=$('schichten'),voll=A?Math.min(1,.12+.88*(1-Math.exp(-A/18))):0;let y=153;
  AK.slice(0,5).forEach((k,i)=>{let q=S.children[i];if(!q){q=document.createElementNS('http://www.w3.org/2000/svg','rect');q.setAttribute('width',128);q.style.fill=`var(--${k})`;q.style.y='153px';q.style.height='0px';S.append(q)}
   const h=A?(ges[k]||0)/A*voll*128:0;y-=h;q.style.y=y+'px';q.style.height=(h?h+.6:0)+'px'});
  document.querySelectorAll('.wahl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===wahl));
- $('leute').replaceChildren(...L.map(p=>{const b=el('button','mensch'),n=el('span','n',p.n);if(p.id===ich)n.append(el('small','','du'));
+ $('leute').replaceChildren(...L.map(p=>{const b=el('button','mensch'),n=el('span','n',p.n);if(p.id===ich)n.append(el('small','','du'));if(p.s&&p.s===L[0].s){const k=el('span','krone');k.innerHTML=svg('<path d="M3 7l4.6 4L12 4l4.4 7L21 7l-1.8 12H4.8z" fill="var(--akz)"/>');n.prepend(k)}
   const d=el('span','d');arten(p.r).forEach(x=>d.append(x));if(!d.children.length){d.textContent='Noch nichts';d.classList.add('leise')}
   const k=el('span','balken');AK.forEach(a=>{if(p.r[a]){const i=el('i');i.style.cssText=`width:${p.r[a]/max*100}%;background:var(--${a})`;k.append(i)}});
-  b.append(n,el('span','z',p.a),d,k);b.setAttribute('aria-label',`${p.n}, ${p.a} Getränke, bearbeiten`);b.onclick=()=>mensch(p.id);return b}));
+  const z=el('span','z',p.s);z.append(el('small','',p.s===1?'Punkt':'Punkte'));b.append(n,z,d,k);b.setAttribute('aria-label',`${p.n}, ${pkt(p.s)}, ${p.a} Getränke, bearbeiten`);b.onclick=()=>mensch(p.id);return b}));
  if(fuer!=='alle'&&!L.some(p=>p.id===fuer))fuer=ich;
  const chips=[[ich,'Ich'],...(L.length>1?[['alle','Runde für alle']]:[]),...leute().filter(p=>p.id!==ich).sort((a,b)=>a.n.localeCompare(b.n)).map(p=>[p.id,p.n])],sig=JSON.stringify([chips,fuer]);
  if(sig!==letzteWahl){letzteWahl=sig;const x=$('fuer').scrollLeft;$('fuer').replaceChildren(...chips.map(([id,n])=>{const c=el('button','chip',n);c.setAttribute('aria-pressed',id===fuer);c.onclick=()=>{fuer=id;zeig()};return c}));$('fuer').scrollLeft=x}
  const E=Object.values(Z.e).filter(e=>!e[3]&&Z.p[e[0]]&&!Z.p[e[0]][2]).sort((a,b)=>b[2]-a[2]).slice(0,12);
  $('zuletzt').hidden=!E.length;$('zuletzt').lastElementChild.replaceChildren(...E.map(e=>{const l=el('li');l.innerHTML=ART[e[1]].i;l.append(el('span','',`${Z.p[e[0]][0]}, ${ART[e[1]].n}`),el('span','leise',new Date(e[2]).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})));return l}));
 }
-AK.forEach(k=>{const b=el('button');b.innerHTML=ART[k].i;b.append(el('span','',ART[k].n));b.onclick=()=>{b.classList.remove('getippt');void b.offsetWidth;b.classList.add('getippt');trink(k)};$('arten').append(b)});
+AK.forEach(k=>{const b=el('button');b.innerHTML=ART[k].i;b.append(el('span','',ART[k].n),el('small','',PKT[k]?'+'+PKT[k]:'0'));b.onclick=()=>{b.classList.remove('getippt');void b.offsetWidth;b.classList.add('getippt');trink(k)};$('arten').append(b)});
 function trink(k){const P=fuer==='alle'?leute().map(p=>p.id):[fuer],ids=P.map(p=>{const i=uid();Z.e[i]=[p,k,Date.now(),0];return i});
  navigator.vibrate&&navigator.vibrate(25);const A=ART[k],wer=fuer==='alle'?'alle':fuer===ich?'dich':Z.p[fuer][0];
  fuer=ich;geaendert();const n=alk(zaehl(P[0],'h'));
- toast(P.length===1&&P[0]===ich&&k!=='wasser'&&n%5===0?`Nummer ${n}. Jetzt mal ein Wasser?`:`${A.n} für ${wer} notiert`,()=>{ids.forEach(i=>Z.e[i][3]=1);geaendert()})}
+ toast(P.length===1&&P[0]===ich&&k!=='wasser'&&n%5===0?`Nummer ${n}. Jetzt mal ein Wasser?`:`${A.n} für ${wer}`+(PKT[k]?`: +${pkt(PKT[k])}`:' notiert'),()=>{ids.forEach(i=>Z.e[i][3]=1);geaendert()})}
 let zurueck,tT;function toast(t,f){const o=$('toast');o.firstElementChild.textContent=t;o.lastElementChild.hidden=!f;zurueck=f;o.classList.add('an');clearTimeout(tT);tT=setTimeout(()=>o.classList.remove('an'),f?5000:3500)}
 $('toast').lastElementChild.onclick=()=>{zurueck&&zurueck();zurueck=null;$('toast').classList.remove('an')};
 document.querySelectorAll('.wahl button').forEach(b=>b.onclick=()=>{wahl=b.dataset.w;zeig()});
