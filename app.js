@@ -7,10 +7,11 @@ const ART={
  mische:{n:'Mische',m:'Mischen',e:'eine Mische',i:svg(`<path d="M6.6 9h10.8l-1 12H7.6z" fill="var(--mische)"/><rect x="8.6" y="11" width="3.4" height="3.4" rx=".8" fill="#ffd3de"/><rect x="12" y="14.4" width="3.2" height="3.2" rx=".8" fill="#ffd3de"/>`+gl('M6 5.5h12L16.6 20a1.2 1.2 0 0 1-1.2 1H8.6a1.2 1.2 0 0 1-1.2-1zM13 13l3-11 3-.6'))},
  shot:{n:'Shot',m:'Shots',e:'einen Shot',i:svg(`<path d="M7.4 11h9.2l-.9 7H8.3z" fill="var(--shot)"/>`+gl('M6.5 6.5h11L16 20.5H8z'))},
  wein:{n:'Wein',m:'Wein',e:'einen Wein',i:svg(`<path d="M6.8 8.5h10.4a5.2 5.2 0 0 1-10.4 0z" fill="var(--wein)"/>`+gl('M7.4 3h9.2l.6 5.2a5.2 5.2 0 0 1-10.4 0zM12 13.6V21M8.5 21h7'))},
+ prosecco:{n:'Prosecco',m:'Prosecco',e:'einen Prosecco',i:svg(`<path d="M9 7h6l-.5 5.2a2.5 2.5 0 0 1-5 0z" fill="var(--prosecco)"/><circle cx="11.2" cy="11.4" r=".8" fill="#fff"/><circle cx="12.9" cy="9.2" r=".8" fill="#fff"/>`+gl('M8.6 2.5h6.8l-.8 9.6a2.6 2.6 0 0 1-5.2 0zM12 14.8V21M8.8 21h6.4'))},
  cocktail:{n:'Cocktail',m:'Cocktails',e:'einen Cocktail',i:svg(`<path d="M6 7h12l-6 6.6z" fill="var(--cocktail)"/><circle cx="18.4" cy="4.6" r="2.5" fill="var(--shot)"/>`+gl('M3.5 4.5h17L12 13.8zM12 13.8V21M8.5 21h7'))},
  wasser:{n:'Wasser',m:'Wasser',e:'ein Wasser',i:svg(`<path d="M12 3s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10 12 3 12 3z" fill="var(--wasser)"/><path d="M8.6 14.6a3.5 3.5 0 0 0 2.8 3.4" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>`)}};
 const AK=Object.keys(ART);
-const PKT={bier:1,mische:3,shot:2,wein:2,cocktail:3,wasser:0},pkt=n=>n===1?'1 Punkt':n+' Punkte';
+const PKT={bier:1,mische:3,shot:2,wein:2,prosecco:2,cocktail:3,wasser:0},pkt=n=>n===1?'1 Punkt':n+' Punkte';
 // ---------- Zustand: p = Leute, e = Getränke. Zusammenführen geht in jeder Reihenfolge.
 let raum=null,Z={p:{},e:{}},ich=null,wahl='h',fuer=null,key,topf;
 const uid=()=>[...crypto.getRandomValues(new Uint8Array(9))].map(b=>(b%36).toString(36)).join('');
@@ -61,7 +62,7 @@ function zeig(){
  $('gesamt').textContent=A;$('gtext').textContent=(A===1?'Getränk':'Getränke')+(wahl==='h'?' heute':' auf der Reise');$('mix').replaceChildren(...arten(ges));
  // Glas: Schichten nach Sorte, wird mit jedem Getränk voller und läuft nie über
  const S=$('schichten'),voll=A?Math.min(1,.12+.88*(1-Math.exp(-A/18))):0;let y=153;
- AK.slice(0,5).forEach((k,i)=>{let q=S.children[i];if(!q){q=document.createElementNS('http://www.w3.org/2000/svg','rect');q.setAttribute('width',128);q.style.fill=`var(--${k})`;q.style.y='153px';q.style.height='0px';S.append(q)}
+ AK.filter(k=>k!=='wasser').forEach((k,i)=>{let q=S.children[i];if(!q){q=document.createElementNS('http://www.w3.org/2000/svg','rect');q.setAttribute('width',128);q.style.fill=`var(--${k})`;q.style.y='153px';q.style.height='0px';S.append(q)}
   const h=A?(ges[k]||0)/A*voll*128:0;y-=h;q.style.y=y+'px';q.style.height=(h?h+.6:0)+'px'});
  document.querySelectorAll('.wahl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===wahl));
  $('leute').replaceChildren(...L.map(p=>{const b=el('button','mensch'),n=el('span','n',p.n);if(p.id===ich)n.append(el('small','','du'));if(p.s&&p.s===L[0].s){const k=el('span','krone');k.innerHTML=svg('<path d="M3 7l4.6 4L12 4l4.4 7L21 7l-1.8 12H4.8z" fill="var(--akz)"/>');n.prepend(k)}
