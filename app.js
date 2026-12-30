@@ -11,7 +11,7 @@ const ART={
  cocktail:{n:'Cocktail',m:'Cocktails',e:'einen Cocktail',i:svg(`<path d="M6 7h12l-6 6.6z" fill="var(--cocktail)"/><circle cx="18.4" cy="4.6" r="2.5" fill="var(--shot)"/>`+gl('M3.5 4.5h17L12 13.8zM12 13.8V21M8.5 21h7'))},
  wasser:{n:'Wasser',m:'Wasser',e:'ein Wasser',i:svg(`<path d="M12 3s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10 12 3 12 3z" fill="var(--wasser)"/><path d="M8.6 14.6a3.5 3.5 0 0 0 2.8 3.4" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>`)}};
 const AK=Object.keys(ART);
-const PKT={bier:1,mische:3,shot:2,wein:2,prosecco:2,cocktail:3,wasser:0},pkt=n=>n===1?'1 Punkt':n+' Punkte';
+const PKT={bier:1,mische:3,shot:3,wein:2,prosecco:2,cocktail:3,wasser:0},pkt=n=>n===1?'1 Punkt':n+' Punkte';
 // ---------- Zustand: p = Leute, e = Getränke. Zusammenführen geht in jeder Reihenfolge.
 let raum=null,Z={p:{},e:{}},ich=null,wahl='h',fuer=null,key,topf;
 const uid=()=>[...crypto.getRandomValues(new Uint8Array(9))].map(b=>(b%36).toString(36)).join('');
