@@ -73,8 +73,13 @@ h2{font-size:17px;font-weight:700}
 #zuletzt li{display:grid;grid-template-columns:24px 1fr auto;gap:12px;align-items:center;min-height:44px;border-bottom:1px solid var(--fl2);font-size:15px}
 #zuletzt li svg{width:22px;height:22px}
 /* Theke */
-#theke{position:fixed;left:0;right:0;bottom:0;background:var(--fl);border-radius:24px 24px 0 0;padding:14px 0 calc(env(safe-area-inset-bottom) + 14px);box-shadow:0 -14px 30px #04181599}
+#theke{position:fixed;left:0;right:0;bottom:0;background:var(--fl);border-radius:24px 24px 0 0;padding:0 0 calc(env(safe-area-inset-bottom) + 14px);touch-action:pan-x;box-shadow:0 -14px 30px #04181599}
 #theke>*{max-width:560px;margin:0 auto}
+#griff{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;font-weight:700;font-size:15px;color:var(--leise)}
+#griff svg{width:20px;height:20px;transition:transform .25s}
+#innen{display:grid;grid-template-rows:1fr;transition:grid-template-rows .25s}#innen>div{overflow:hidden;min-height:0;min-width:0}
+#theke.zu{padding-bottom:env(safe-area-inset-bottom)}#theke.zu #innen{grid-template-rows:0fr}#theke.zu #griff{min-height:56px;font-size:17px;color:var(--text)}#theke.zu #griff svg{transform:rotate(180deg)}
+#app.weit{padding-bottom:calc(env(safe-area-inset-bottom) + 84px)}
 #fuer{display:flex;gap:8px;overflow-x:auto;padding:0 16px 12px;scrollbar-width:none}#fuer::-webkit-scrollbar{display:none}
 .chip{flex:none;min-height:42px;border-radius:21px;padding:0 16px;background:var(--fl2);font-weight:600;font-size:15px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chip[aria-pressed=true]{background:var(--text);color:#0a2b25}
@@ -123,12 +128,12 @@ dialog h2{font-size:22px;margin-bottom:14px}
 <button class="plus" id="dazu">+ Namen hinzufügen</button>
 <section id="zuletzt" hidden><h2>Zuletzt</h2><ol></ol></section>
 </main>
-<div id="theke" hidden><div id="fuer" role="group" aria-label="Für wen?"></div><div id="arten"></div></div>
+<div id="theke" hidden><button id="griff" aria-controls="innen"><span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button><div id="innen"><div><div id="fuer" role="group" aria-label="Für wen?"></div><div id="arten"></div></div></div></div>
 <div id="toast" role="status"><span></span><button>Rückgängig</button></div>
 
 <dialog id="dNeu"><form id="nForm"><h2>Wer ist noch dabei?</h2><input id="nName" maxlength="16" placeholder="Name" aria-label="Name" autocomplete="off" enterkeyhint="done"><div class="reihe"><button type="button" class="neben" data-zu>Fertig</button><button class="haupt">Hinzufügen</button></div><p class="leise" id="nInfo" style="margin-top:12px"></p></form></dialog>
 <dialog id="dMensch"><h2 id="mTitel"></h2><div id="mZeilen"></div><form id="mForm"><input id="mName" maxlength="16" aria-label="Name ändern" autocomplete="off" style="margin-top:12px"><div class="reihe"><button type="button" class="neben rot" id="mWeg"></button><button class="haupt">Fertig</button></div></form></dialog>
 <script src="mqtt.min.js"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

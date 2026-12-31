@@ -80,6 +80,11 @@ function trink(k){const P=fuer==='alle'?leute().map(p=>p.id):[fuer],ids=P.map(p=
  navigator.vibrate&&navigator.vibrate(25);const A=ART[k],wer=fuer==='alle'?'alle':fuer===ich?'dich':Z.p[fuer][0];
  fuer=ich;geaendert();const n=alk(zaehl(P[0],'h'));
  toast(P.length===1&&P[0]===ich&&k!=='wasser'&&n%5===0?`Nummer ${n}. Jetzt mal ein Wasser?`:`${A.n} für ${wer}`+(PKT[k]?`: +${pkt(PKT[k])}`:' notiert'),()=>{ids.forEach(i=>Z.e[i][3]=1);geaendert()})}
+// Theke ein- und ausfahren: tippen oder wischen, das Handy merkt es sich
+let zu=!!LS.hol('zu');function theke(z){zu=z;LS.setz('zu',z);$('theke').classList.toggle('zu',z);$('app').classList.toggle('weit',z);$('innen').inert=z;$('griff').setAttribute('aria-expanded',!z);$('griff').firstElementChild.textContent=z?'Getränk eintragen':'Einklappen'}
+theke(zu);$('griff').onclick=()=>theke(!zu);
+let wy=null,wx;$('theke').addEventListener('touchstart',e=>{wy=e.touches.length===1?e.touches[0].clientY:null;wx=e.touches[0].clientX},{passive:true});
+$('theke').addEventListener('touchend',e=>{if(wy===null)return;const t=e.changedTouches[0],d=t.clientY-wy;if(Math.abs(d)>40&&Math.abs(d)>Math.abs(t.clientX-wx)*1.3){e.preventDefault();theke(d>0)}wy=null});
 let zurueck,tT;function toast(t,f){const o=$('toast');o.firstElementChild.textContent=t;o.lastElementChild.hidden=!f;zurueck=f;o.classList.add('an');clearTimeout(tT);tT=setTimeout(()=>o.classList.remove('an'),f?5000:3500)}
 $('toast').lastElementChild.onclick=()=>{zurueck&&zurueck();zurueck=null;$('toast').classList.remove('an')};
 document.querySelectorAll('.wahl button').forEach(b=>b.onclick=()=>{wahl=b.dataset.w;zeig()});
