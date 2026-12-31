@@ -120,5 +120,10 @@ addEventListener('hashchange',()=>{const r=ausLink(location.hash);if(r&&r!==raum
 // iPhone: ohne Manifest merkt sich das Symbol auf dem Startbildschirm den ganzen Link samt Runde
 if(/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent))$('mani').remove();
 const r0=ausLink(location.hash)||LS.hol('raum');if(r0)betreten(r0);else zeig();
+// Neue Fassung online? Dann einmal neu laden, beim Öffnen und beim Zurückkommen
+const FASSUNG=(/v=(\d+)/.exec((document.querySelector('script[src^="app.js"]')||{}).src)||[])[1];let gT=0;
+async function neuer(){if(Date.now()-gT<20000)return;gT=Date.now();try{const t=await(await fetch('index.html?frisch='+Date.now(),{cache:'no-store'})).text(),v=(/app\.js\?v=(\d+)/.exec(t)||[])[1];
+ if(!v||+v<=+FASSUNG||sessionStorage.getItem('neu')===v||document.querySelector('dialog[open]')||document.activeElement.tagName==='INPUT')return;sessionStorage.setItem('neu',v);sichern();location.reload()}catch(e){}}
+setTimeout(neuer,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)neuer()});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
